@@ -1,0 +1,47 @@
+# Nesleduje zpět
+
+Webová aplikace od Zítra Studia. Porovná sledující a sledované na Instagramu, ukáže, kdo nesleduje zpět, jak se to mění v čase, a vyrobí z toho karty do Stories. Bez přihlášení, bez serveru, bez sestavování. Všechno počítá prohlížeč.
+
+## Spuštění
+
+Otevři `index.html`. Nic se neinstaluje.
+
+## Nasazení na web
+
+GitHub Pages: **Settings → Pages → Deploy from a branch**, větev `main`, složka `/ (root)`. Každý push do `main` pak web aktualizuje. Funguje i jakýkoli jiný statický hosting, sestavování není potřeba. Soubor `_headers` použije jen Cloudflare Pages a Netlify.
+
+Náhled odkazu (Messenger, Facebook, WhatsApp) míří na `https://adamfilip1.github.io/nesleduje-zpet/icons/og.png`. Když bude mít web jinou adresu, změň ji v `index.html` u `og:image`.
+
+Měření se lidem ukládají v prohlížeči k adrese webu. Po přestěhování na jinou doménu je na nové adrese neuvidí, dostanou je tam jen zálohou. Adresu je proto lepší vybrat dřív, než se web začne šířit.
+
+Složka neobsahuje žádná skutečná data. Ukázka používá vymyšlená jména z `js/demo.js`. Zálohy (`nesleduje-zpet-zaloha-….json`) sem nikdy nedávej, jsou v nich jména a fotky skutečných lidí.
+
+## Jak to funguje
+
+| Soubor | Co dělá |
+| --- | --- |
+| `js/parse.js`, `js/zip.js`, `js/names.js` | Čte zkopírovaný text a HTML ze schránky, čisté seznamy, CSV, oficiální export (ZIP, JSON, HTML). Rozlišuje uživatelská a zobrazovaná jména. |
+| `js/reader*.js` | Čte nahrávky obrazovky. Vlastní rozbor MP4, dekódování přes WebCodecs ve workeru, rozpoznání písma podle předloh. Předlohy iPhonu jsou v `reader-glyphs.js`, pro Android si je `reader-fonts.js` vykreslí ze systémového písma telefonu nebo z přibaleného Robota. Když WebCodecs chybí, přehraje video a čte z něj. |
+| `js/model.js` | Párování, skupiny, kvalita dat, historie, zajímavosti, české tvary. Bez DOM, jde testovat v Node. |
+| `js/store.js` | IndexedDB, případně jen paměť, když ji prohlížeč nedovolí. |
+| `js/cards.js`, `js/field.js`, `js/charts.js` | Karty a animovaný příběh na plátně, tečky s očima, grafy. |
+| `js/view-*.js`, `js/app.js`, `js/ui.js` | Obrazovky a přepínání mezi nimi. |
+| `sw.js`, `manifest.webmanifest`, `_headers` | Provoz bez internetu, přidání na plochu, hlavičky pro Cloudflare Pages a Netlify. |
+
+Soubory se načítají obyčejnými značkami `<script>` v pořadí z `index.html`. Nový soubor je potřeba přidat tam a do seznamu v `sw.js`.
+
+Barvy skupin jsou všude stejné: modrá sledujete se navzájem, červená nesleduje tě zpět, žlutá nesleduješ ty. Přihlašovací údaje, měření návštěvnosti ani cizí skripty do aplikace nepatří. Pravidlo `connect-src 'none'` v `index.html` prohlížeči zakazuje cokoli odeslat.
+
+## Na co si dát pozor
+
+- Instagram občas změní vzhled seznamu. Nahrávky pak může být potřeba doladit v `js/reader-core.js`. Kopírování je odolnější, opírá se o odkazy na profily.
+- Tečka za jménem v seznamu Sledující znamená účet, který nesleduješ. Dává ji tam sám Instagram a appka ji používá jako nezávislou kontrolu párování.
+- Počet na profilu bývá vyšší než počet lidí v seznamu. Rozdíl se ukazuje v sekci Data a u hlavního výsledku. Stoprocentní přesnost nikde neslibujeme.
+- Nahrávky z Androidu jsou vyzkoušené jen na uměle vyrobených videích, ne na skutečném telefonu. Neznámé písmo čtečka radši odmítne, než aby četla s chybami.
+- Čtečka bere asi osm snímků za sekundu. Když někdo projede seznam tak rychle, že se řádky nepotkají, přečte nahrávku sama znovu snímek po snímku.
+
+## Testy
+
+`node --test tests/app.test.cjs`
+
+Písma Gabarito, Figtree a výřez Robota jsou pod licencí SIL OFL, viz `fonts/LICENCE.txt`.

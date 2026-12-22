@@ -1,0 +1,21 @@
+{
+  "name": "Nesleduje zpět",
+  "short_name": "Nesleduje zpět",
+  "description": "Zjisti, kdo tě na Instagramu nesleduje zpět. Bez přihlášení, všechno spočítá tvoje zařízení.",
+  "lang": "cs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ff3d5e",
+  "theme_color": "#ffffff",
+  "categories": ["social", "utilities"],
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nové měření", "url": "./#pridat" }
+  ]
+}
