@@ -10,7 +10,7 @@ Otevři `index.html`. Nic se neinstaluje.
 
 GitHub Pages: **Settings → Pages → Deploy from a branch**, větev `main`, složka `/ (root)`. Každý push do `main` pak web aktualizuje. Funguje i jakýkoli jiný statický hosting, sestavování není potřeba. Soubor `_headers` použije jen Cloudflare Pages a Netlify.
 
-Náhled odkazu (Messenger, Facebook, WhatsApp) míří na `https://adamfilip1.github.io/nesleduje-zpet/icons/og.png`. Když bude mít web jinou adresu, změň ji v `index.html` u `og:image`.
+Náhled odkazu (Messenger, Facebook, WhatsApp) míří na `https://nesledujezpet.cz/icons/og.png`. Když bude mít web jinou adresu, změň ji v `index.html` u `og:image`.
 
 Měření se lidem ukládají v prohlížeči k adrese webu. Po přestěhování na jinou doménu je na nové adrese neuvidí, dostanou je tam jen zálohou. Adresu je proto lepší vybrat dřív, než se web začne šířit.
 
