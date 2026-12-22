@@ -31,7 +31,11 @@ Složka neobsahuje žádná skutečná data. Ukázka používá vymyšlená jmé
 
 Soubory se načítají obyčejnými značkami `<script>` v pořadí z `index.html`. Nový soubor je potřeba přidat tam a do seznamu v `sw.js`.
 
-Barvy skupin jsou všude stejné: modrá sledujete se navzájem, červená nesleduje tě zpět, žlutá nesleduješ ty. Přihlašovací údaje, měření návštěvnosti ani cizí skripty do aplikace nepatří. Pravidlo `connect-src 'none'` v `index.html` prohlížeči zakazuje cokoli odeslat.
+Barvy skupin jsou všude stejné: modrá sledujete se navzájem, červená nesleduje tě zpět, žlutá nesleduješ ty. Přihlašovací údaje ani cizí skripty do aplikace nepatří. Pravidla v `index.html` prohlížeči zakazují spojení s kýmkoli kromě počítadla návštěv.
+
+## Návštěvnost
+
+`js/count.js` počítá návštěvy, spuštěné ukázky, hotové výsledky a kliky do App Storu přes GoatCounter. Jména, seznamy ani čísla z výsledků tam nikdy nepatří. Adresa s `#ja` označí prohlížeč jako majitelův (počítá se pak jako `moje-navsteva`), `#cizi` značku zruší. Odkaz pro jednotlivá videa: `https://nesledujezpet.cz/?utm_campaign=nazev-videa`.
 
 ## Další appky
 

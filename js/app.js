@@ -15,7 +15,7 @@ S.load = async function (pid) {
   S.demo = false; S.profiles = (await NZ.store.get('profiles')) || []; S.pid = pid || (await NZ.store.get('pid')) || (S.profiles[0] && S.profiles[0].id) || null; if (!S.profiles.some(p => p.id === S.pid)) S.pid = S.profiles[0] ? S.profiles[0].id : null;
   S.marks = S.pid ? (await NZ.store.get('marks:' + S.pid)) || {} : {}; S.use(S.pid ? (await NZ.store.all()).filter(m => m.pid === S.pid) : []);
 };
-S.openDemo = function () { S.demo = true; S.pid = 'demo'; S.marks = {}; S.use(NZ.demo.make()); go('prehled'); };
+S.openDemo = function () { NZ.count.event('ukazka'); S.demo = true; S.pid = 'demo'; S.marks = {}; S.use(NZ.demo.make()); go('prehled'); };
 S.mark = async function (u, k, v) { const x = S.marks[u] = { ...S.marks[u], [k]: v || undefined }; if (!Object.values(x).some(Boolean)) delete S.marks[u]; if (!S.demo && S.pid) await NZ.store.set('marks:' + S.pid, S.marks); };
 S.profile = () => S.demo ? NZ.demo.profile : S.profiles.find(p => p.id === S.pid) || { id: null, name: '' };
 

@@ -1,5 +1,5 @@
 /* Naše další appky. Místo banneru malá ukázka, kterou jde rovnou hrát.
-   Odkazy, cenu a texty měň tady nahoře v APPS. Nic se nikam neposílá, odkaz jen otevře App Store. */
+   Odkazy, cenu a texty měň tady nahoře v APPS. Odkaz otevře App Store, klik se jen započítá (js/count.js). */
 NZ.def('promo', function (NZ) {
 'use strict';
 const APPS = {

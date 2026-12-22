@@ -133,7 +133,7 @@ async function finish(S, box) {
   if (!pid) { pid = 'p' + Date.now().toString(36); S.profiles.push({ id: pid, name: nm }); await NZ.store.set('profiles', S.profiles); }
   const m = { id, pid, at: at.toISOString(), exp: {}, src: {}, q: {}, img: {}, extra: I.extra }; let quota = false;
   for (const s of ['a', 'b']) { const p = I[s]; if (p.rows) { m[s] = p.rows.map(({ amb, namb, alt, ...r }) => r); m.exp[s] = p.exp || p.auto || null; m.src[s] = p.src; m.q[s] = p.q; if (p.sheets) { const { files, ...g } = p.sheets; try { for (let n = 0; n < files.length; n++) if (files[n]) await NZ.store.putImg(`${id}/${s}/${n}`, files[n]); m.img[s] = g; } catch (e) { quota = true; for (const r of m[s]) delete r.c; } } } else { m[s] = prev[s].map(({ c, ...r }) => r); m.exp[s] = prev.exp[s]; m.src[s] = 'reuse'; m.q[s] = {}; } }
-  try { await NZ.store.putM(m); } catch (e) { toast('Prohlížeč nemá místo na uložení. Uvolni ho v sekci Data.'); return; }
+  try { await NZ.store.putM(m); } catch (e) { toast('Prohlížeč nemá místo na uložení. Uvolni ho v sekci Data.'); return; } NZ.count.event('vysledek');
   await NZ.store.set('pid', pid); NZ.store.keep(); await S.load(pid); const k = S.list.findIndex(x => x.id === id); S.use(S.list, k < 0 ? undefined : k); reset(); NZ.go('prehled', { intro: true }); if (quota) toast('Výsledky jsou uložené, na fotky ale nezbylo místo.');
 }
 

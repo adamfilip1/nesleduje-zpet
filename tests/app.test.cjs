@@ -1,7 +1,7 @@
 // Spuštění: node --test tests/app.test.cjs
 // Všechna jména jsou vymyšlená. Skutečná data do testů nepatří.
 const test = require('node:test'), assert = require('node:assert/strict');
-const NZ = require('./load.cjs')('names', 'zip', 'parse', 'model', 'demo', 'promo'), us = L => L.map(r => r.u);
+const NZ = require('./load.cjs')('names', 'zip', 'parse', 'model', 'demo', 'promo', 'count'), us = L => L.map(r => r.u);
 
 test('text zkopírovaný ze Safari: jména, tečky, emoji a popisky fotek', () => {
   const r = NZ.parse.text(['tereza_vydra', '🙂', 'jezek_jakub', 'Kubíí', 'lucie.sova120', '·', 'lucie sova120', 'martin_bobr', '·', 'Martin Bobr', 'losos.0', 'Losí 🤍', 'Profilový obrázek tukan_petr', 'tukan_petr', 'Petr Tukan', 'misa1239', 'míša123', 'e.plchova', '·', 'eliska'].join('\n'));
@@ -72,4 +72,9 @@ test('další appky: slepá mapa měří správně', () => {
 test('další appky: tři různá místa a platné odkazy', () => {
   for (let i = 0; i < 300; i++) { const d = NZ.promo.deal(i % 2 ? 'vysehrad' : undefined); assert.equal(new Set(d).size, 3); if (i % 2) assert.equal(d[0], 'vysehrad'); }
   for (const a of Object.values(NZ.promo.APPS)) { assert.ok(a.id > 1e9 && a.name && a.price && a.text); assert.equal(a.qr.length, Math.ceil(29 * 29 / 4)); assert.ok(require('fs').existsSync(require('path').join(__dirname, '..', a.icon))); }
+});
+
+test('počítadlo: z adresy jdou jen značky kampaní a mimo web neposílá nic', () => {
+  assert.equal(NZ.count.camp('?utm_campaign=video1&jmeno=nekdo'), '?utm_campaign=video1'); assert.equal(NZ.count.camp('?x=1'), '');
+  assert.equal(NZ.count.url({ p: '/', r: '', b: 0 }), 'https://nesledujezpet.goatcounter.com/count?p=%2F&b=0'); assert.equal(NZ.count.event('vysledek'), undefined);
 });
