@@ -28,12 +28,12 @@ NZ.views.overview = {
       ${fig({ type: 'split', title: `${pct(R.back)} účtů, které sleduješ, tě sleduje zpět`, parts: [{ g: 'm', n: R.M, name: G.m, go: { g: 'm' } }, { g: 'n', n: R.N, name: G.n, go: { g: 'n' } }], legend: [['m', G.m], ['n', G.n]], show: 'n', table: { head: ['Skupina', 'Účty', 'Podíl'], rows: [[G.m, num(R.M), pct(R.back, 1)], [G.n, num(R.N), pct(1 - R.back, 1)]] } })}
       ${fig({ type: 'split', title: `${pct(R.fair)} svých sledujících sleduješ i ty`, parts: [{ g: 'm', n: R.M, name: G.m, go: { g: 'm' } }, { g: 'f', n: R.F, name: G.f, go: { g: 'f' } }], legend: [['m', G.m], ['f', G.f]], show: 'n', table: { head: ['Skupina', 'Účty', 'Podíl'], rows: [[G.m, num(R.M), pct(R.fair, 1)], [G.f, num(R.F), pct(1 - R.fair, 1)]] } })}</div></div></section>
     <section class="band y"><div class="wrap two typ"><div><p>Tvůj typ profilu</p><h2 class="huge">${T.title}</h2></div><div><p class="lead">${T.text}</p><p class="mute small" style="margin:12px 0 18px">Na jeden účet, který sleduješ, připadá ${R.ratio.toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} sledujícího. Je to hra s čísly, ne posudek.</p><button class="btn main" data-go="sdilet" data-arg='{"card":"type"}'>Udělat kartu do Stories</button></div></div></section>
-    <section class="band"><div class="wrap"><div class="between"><h2>Zajímavosti</h2><button class="link" data-go="statistiky">Všechny statistiky</button></div><ul class="facts">${F.filter(f => f.id !== 'nback' && f.id !== 'stop' && f.id !== 'new').slice(0, 6).map(NZ.factHTML).join('')}</ul></div></section>`;
+    <section class="band"><div class="wrap"><div class="between"><h2>Zajímavosti</h2><button class="link" data-go="statistiky">Všechny statistiky</button></div><ul class="facts">${F.filter(f => f.id !== 'nback' && f.id !== 'stop' && f.id !== 'new').slice(0, 6).map(NZ.factHTML).join('')}</ul></div></section>${NZ.promo.solo('vyplata')}`;
   },
   mount(S, box) {
     const R = S.R, intro = S.arg && S.arg.intro, m = NZ.field.map($('#map', box), R.people, { intro: intro || !S.seen, maxH: W => innerWidth < 900 ? Math.max(W * .86, 260) : Math.max(300, Math.min(innerHeight - 170, 640)), hover: (p, e) => p ? tip(`<b>@${esc(p.u)}</b>${G1[p.g]}`, e.clientX, e.clientY) : tip(), pick: p => NZ.person(p.u) }); S.seen = true;
-    const un = NZ.charts.mount(box), f = e => { const b = e.target.closest('[data-g]'); m.focus(b ? b.dataset.g : null); }; box.addEventListener('pointerover', f); box.addEventListener('focusin', f);
-    return () => { m.stop(); un(); box.removeEventListener('pointerover', f); box.removeEventListener('focusin', f); };
+    const un = NZ.charts.mount(box), promo = NZ.promo.mount(box), f = e => { const b = e.target.closest('[data-g]'); m.focus(b ? b.dataset.g : null); }; box.addEventListener('pointerover', f); box.addEventListener('focusin', f);
+    return () => { m.stop(); un(); promo(); box.removeEventListener('pointerover', f); box.removeEventListener('focusin', f); };
   }
 };
 NZ.headline = headline; NZ.caveat = caveat; NZ.GAZE = GAZE;

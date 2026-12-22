@@ -25,12 +25,23 @@ Složka neobsahuje žádná skutečná data. Ukázka používá vymyšlená jmé
 | `js/model.js` | Párování, skupiny, kvalita dat, historie, zajímavosti, české tvary. Bez DOM, jde testovat v Node. |
 | `js/store.js` | IndexedDB, případně jen paměť, když ji prohlížeč nedovolí. |
 | `js/cards.js`, `js/field.js`, `js/charts.js` | Karty a animovaný příběh na plátně, tečky s očima, grafy. |
+| `js/promo.js` | Naše další appky: slepá mapa Prahy a rok v řadě, obojí jde rovnou hrát. |
 | `js/view-*.js`, `js/app.js`, `js/ui.js` | Obrazovky a přepínání mezi nimi. |
 | `sw.js`, `manifest.webmanifest`, `_headers` | Provoz bez internetu, přidání na plochu, hlavičky pro Cloudflare Pages a Netlify. |
 
 Soubory se načítají obyčejnými značkami `<script>` v pořadí z `index.html`. Nový soubor je potřeba přidat tam a do seznamu v `sw.js`.
 
 Barvy skupin jsou všude stejné: modrá sledujete se navzájem, červená nesleduje tě zpět, žlutá nesleduješ ty. Přihlašovací údaje, měření návštěvnosti ani cizí skripty do aplikace nepatří. Pravidlo `connect-src 'none'` v `index.html` prohlížeči zakazuje cokoli odeslat.
+
+## Další appky
+
+Ukázky aplikací z App Storu jsou na úvodní stránce, na konci Přehledu a Statistik a při čtení nahrávky, které trvá déle než pár vteřin. U výsledků je jde skrýt.
+
+- **Cena, texty a odkazy** jsou nahoře v `js/promo.js` v `APPS`. Když v App Storu změníš cenu, změň ji i tady.
+- **Ikony** jsou v `icons/app-*.webp`, 192 × 192 bodů.
+- **QR kód** na počítači je v poli `qr`: adresa `https://apps.apple.com/app/id…`, verze 3, oprava M, řádky za sebou zapsané šestnáctkově.
+- Odkaz prozradí Applu jen to, že člověk přišel z tohohle webu. Proto jde v App Store Connect vidět, kolik lidí přivedl. Uvnitř appky se nic neměří.
+- Souřadnice míst a řeky i lvíček jsou z aplikace Praha: Nauč se město.
 
 ## Na co si dát pozor
 

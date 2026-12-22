@@ -81,5 +81,5 @@ function map(cv, people, o = {}) {
   cv.addEventListener('click', e => { const i = hit(e); if (i >= 0 && o.pick) o.pick(people[i]); });
   return { ...f, stop: f.stop, focus(g) { group = g; f.kick(); }, replay() { t0 = performance.now(); f.kick(); } };
 }
-NZ.field = { draw, hero, map, colors };
+NZ.field = { draw, hero, map, colors, mount };
 });

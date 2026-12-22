@@ -1,7 +1,7 @@
 // Spuštění: node --test tests/app.test.cjs
 // Všechna jména jsou vymyšlená. Skutečná data do testů nepatří.
 const test = require('node:test'), assert = require('node:assert/strict');
-const NZ = require('./load.cjs')('names', 'zip', 'parse', 'model', 'demo'), us = L => L.map(r => r.u);
+const NZ = require('./load.cjs')('names', 'zip', 'parse', 'model', 'demo', 'promo'), us = L => L.map(r => r.u);
 
 test('text zkopírovaný ze Safari: jména, tečky, emoji a popisky fotek', () => {
   const r = NZ.parse.text(['tereza_vydra', '🙂', 'jezek_jakub', 'Kubíí', 'lucie.sova120', '·', 'lucie sova120', 'martin_bobr', '·', 'Martin Bobr', 'losos.0', 'Losí 🤍', 'Profilový obrázek tukan_petr', 'tukan_petr', 'Petr Tukan', 'misa1239', 'míša123', 'e.plchova', '·', 'eliska'].join('\n'));
@@ -59,4 +59,17 @@ test('české tvary a slovní podíly', () => {
 
 test('ukázka je vymyšlená a dává smysl', () => {
   const L = NZ.demo.make(new Date('2026-12-21T12:00:00Z')), H = NZ.model.history(L); assert.equal(L.length, 6); const R = H.R[5]; assert.equal(R.M + R.N, R.B); assert.equal(R.M + R.F, R.A); assert.equal(R.q.dots.ok, R.q.dots.n);
+});
+
+test('další appky: slepá mapa měří správně', () => {
+  const P = NZ.promo, at = k => P.xy(P.PLACES[k].at), river = P.VLTAVA.map(P.xy);
+  assert.ok(Math.abs(P.dist(at('hrad'), at('vysehrad')) - 3.14) < .05); assert.equal(P.away(.638), '640\u00a0m'); assert.equal(P.away(1.94), '1,9\u00a0km'); assert.equal(P.walk(.64), '8\u00a0minut'); assert.equal(P.walk(.08), '1\u00a0minutu');
+  for (const [k, p] of Object.entries(P.PLACES)) { const [x, y] = P.xy(p.at); assert.ok(p.name && p.hint && Math.abs(x) < 3.2 && Math.abs(y) < 3.5, k); }
+  for (const k of ['hrad', 'petrin', 'andel']) { const [x, y] = at(k), r = river.reduce((a, b) => Math.abs(b[1] - y) < Math.abs(a[1] - y) ? b : a); assert.ok(x < r[0], k + ' je na levém břehu'); }
+  for (const k of ['vysehrad', 'vaclavak', 'nadrazi', 'vitkov']) { const [x, y] = at(k), r = river.filter(p => p[1] > 0 || y < 0).reduce((a, b) => Math.abs(b[1] - y) < Math.abs(a[1] - y) ? b : a); assert.ok(x > r[0], k + ' je na pravém břehu'); }
+});
+
+test('další appky: tři různá místa a platné odkazy', () => {
+  for (let i = 0; i < 300; i++) { const d = NZ.promo.deal(i % 2 ? 'vysehrad' : undefined); assert.equal(new Set(d).size, 3); if (i % 2) assert.equal(d[0], 'vysehrad'); }
+  for (const a of Object.values(NZ.promo.APPS)) { assert.ok(a.id > 1e9 && a.name && a.price && a.text); assert.equal(a.qr.length, Math.ceil(29 * 29 / 4)); assert.ok(require('fs').existsSync(require('path').join(__dirname, '..', a.icon))); }
 });

@@ -94,16 +94,20 @@ function takeVideo(res, file) {
     const o = side === 'a' ? 'b' : 'a', e = o === 'a' ? l.head.followers : l.head.following; if (e && !I[o].exp) I[o].auto = e;
   }
 }
+/* Čtení nahrávky chvíli trvá. Kdo čeká déle než pár vteřin, dostane slepou mapu z naší další appky. Když ji nezačne hrát, po dočtení zmizí. */
+let unwait = null; const reading = () => I.jobs.some(j => j.state === 'run' || j.state === 'wait');
+function waitOn(box) { const w = $('#wait', box); if (!w || w.firstChild || NZ.promo.off || !reading()) return; w.innerHTML = NZ.promo.box('praha'); unwait = NZ.promo.mount(w); }
+function waitOff(box) { const w = $('#wait', box), p = w && $('.pr', w); if (!p || p._used) return; if (unwait) unwait(); unwait = null; w.innerHTML = ''; }
 let running = false;
 async function runJobs(S, box) {
-  if (running) return; running = true; let wake = null; try { wake = await navigator.wakeLock.request('screen'); } catch (e) { }
+  if (running) return; running = true; setTimeout(() => waitOn(box), 2500); let wake = null; try { wake = await navigator.wakeLock.request('screen'); } catch (e) { }
   for (;;) {
     const j = I.jobs.find(x => x.state === 'wait'); if (!j) break; j.state = 'run'; j.ctl = new AbortController(); redraw(S, box, 'jobs'); let last = 0;
     try { const r = await NZ.readVideo(j.file, { signal: j.ctl.signal, progress: p => { Object.assign(j, p); const t = performance.now(); if (t - last > 120) { last = t; redraw(S, box, 'jobs'); } } }); j.state = 'done'; j.lists = r.lists; j.ms = r.ms; takeVideo(r, j.file); }
     catch (e) { if (e.name === 'AbortError') I.jobs.splice(I.jobs.indexOf(j), 1); else { j.state = 'err'; j.err = e.message || 'Nahrávku se nepodařilo přečíst.'; console.error(e); } }
     if (document.contains(box) && NZ.state.page === 'pridat') redraw(S, box);
   }
-  running = false; if (wake) wake.release().catch(() => { });
+  running = false; waitOff(box); if (wake) wake.release().catch(() => { });
 }
 
 /* ---------- soubory ---------- */
@@ -136,10 +140,10 @@ async function finish(S, box) {
 NZ.views.import = {
   html(S) {
     if (S.arg && S.arg.way) I.way = S.arg.way; if (!I.way) I.way = mobile() ? 'video' : 'paste';
-    return `<div class="wrap imp"><h1>${S.list.length && !S.demo ? 'Nové měření' : 'Přidej dva seznamy'}</h1><p class="lead">Potřebujeme vědět, kdo sleduje tebe a koho sleduješ ty. Zbytek dopočítáme.</p><div class="seg" role="tablist">${Object.entries(KEYS).map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${k === I.way}">${t}</button>`).join('')}</div><div id="imp">${body(S)}</div><p class="mute small other">Máš zálohu nebo seznam v souboru? <label class="link">Vybrat soubor<input type="file" id="any" class="vh" multiple accept=".json,.txt,.csv,.zip,.html"></label></p></div><div id="sum"></div>`;
+    return `<div class="wrap imp"><h1>${S.list.length && !S.demo ? 'Nové měření' : 'Přidej dva seznamy'}</h1><p class="lead">Potřebujeme vědět, kdo sleduje tebe a koho sleduješ ty. Zbytek dopočítáme.</p><div class="seg" role="tablist">${Object.entries(KEYS).map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${k === I.way}">${t}</button>`).join('')}</div><div id="imp">${body(S)}</div><div id="wait"></div><p class="mute small other">Máš zálohu nebo seznam v souboru? <label class="link">Vybrat soubor<input type="file" id="any" class="vh" multiple accept=".json,.txt,.csv,.zip,.html"></label></p></div><div id="sum"></div>`;
   },
   mount(S, box) {
-    redraw(S, box, 'sum');
+    redraw(S, box, 'sum'); waitOn(box);
     const sideOf = e => { const p = e.target.closest('[data-side]'); return p && p.dataset.side; };
     const onPaste = e => { let side = sideOf(e); const c = e.clipboardData; if (!c || I.way !== 'paste' || (e.target.closest('input') && !side) || $('#dlg').open) return; if (e.target.matches && e.target.matches('input')) return; if (!side) side = I.a.rows && I.a.rows.length ? 'b' : 'a'; const raw = { html: c.getData('text/html'), text: c.getData('text/plain') }; if (!raw.html && !raw.text) return; e.preventDefault(); if (paste(S, side, raw)) { redraw(S, box); const o = side === 'a' ? 'b' : 'a'; if (!I[o].rows) { const t = $('#in-' + o, box); if (t) t.focus({ preventScroll: true }); } } };
     const onInput = e => { if (e.target.matches('[data-exp]')) { const v = +e.target.value; I[sideOf(e)].exp = v > 0 ? v : null; } if (e.target.id === 'pname') I.name = e.target.value; };
@@ -152,7 +156,7 @@ NZ.views.import = {
     };
     const over = e => { e.preventDefault(); const d = $('#drop', box); if (d) d.classList.toggle('over', e.type === 'dragover'); }, drop = e => { over(e); const f = [...(e.dataTransfer.files || [])]; if (f.length) takeFiles(S, box, f); else if (I.way === 'paste') { const raw = { html: e.dataTransfer.getData('text/html'), text: e.dataTransfer.getData('text/plain') }, side = sideOf(e) || (I.a.rows ? 'b' : 'a'); if ((raw.html || raw.text) && paste(S, side, raw)) redraw(S, box); } };
     document.addEventListener('paste', onPaste); box.addEventListener('input', onInput); box.addEventListener('change', onChange); box.addEventListener('click', onClick); for (const k of ['dragover', 'dragleave']) box.addEventListener(k, over); box.addEventListener('drop', drop);
-    return () => { document.removeEventListener('paste', onPaste); box.removeEventListener('input', onInput); box.removeEventListener('change', onChange); box.removeEventListener('click', onClick); for (const k of ['dragover', 'dragleave']) box.removeEventListener(k, over); box.removeEventListener('drop', drop); };
+    return () => { if (unwait) unwait(); unwait = null; document.removeEventListener('paste', onPaste); box.removeEventListener('input', onInput); box.removeEventListener('change', onChange); box.removeEventListener('click', onClick); for (const k of ['dragover', 'dragleave']) box.removeEventListener(k, over); box.removeEventListener('drop', drop); };
   }
 };
 NZ.importState = () => I; NZ.importReset = reset;
