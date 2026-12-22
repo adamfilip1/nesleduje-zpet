@@ -76,5 +76,14 @@ test('další appky: tři různá místa a platné odkazy', () => {
 
 test('počítadlo: z adresy jdou jen značky kampaní a mimo web neposílá nic', () => {
   assert.equal(NZ.count.camp('?utm_campaign=video1&jmeno=nekdo'), '?utm_campaign=video1'); assert.equal(NZ.count.camp('?x=1'), '');
-  assert.equal(NZ.count.url({ p: '/', r: '', b: 0 }), 'https://nesledujezpet.goatcounter.com/count?p=%2F&b=0'); assert.equal(NZ.count.event('vysledek'), undefined);
+  assert.equal(NZ.count.url({ p: '/', r: '', b: 0 }), 'https://nesledujezpet.goatcounter.com/count?p=%2F&b=0'); assert.equal(NZ.count.event('krok-5-vysledek'), undefined);
+});
+
+test('počítadlo: každý krok v kódu má popis a filtry vyberou jen to své', () => {
+  const src = ['view-import', 'view-share', 'app'].map(f => require('fs').readFileSync(require('path').join(__dirname, '..', 'js', f + '.js'), 'utf8')).join('\n'), E = NZ.count.EVENTS, names = Object.keys(E);
+  const used = new Set([...src.matchAll(/(?:hit|count\.event)\('([a-z0-9-]+)'\)/g)].map(m => m[1])), map = n => Object.values(Function(`return ${src.match(new RegExp(` ${n} = (\\{[^}]+\\})`))[1]}`)());
+  for (const w of map('WAY')) used.add('krok-2-' + w).add('hotovo-' + w); for (const w of [...map('WHY'), 'zrusena', 'jina']) used.add('chyba-nahravka-' + w); for (const w of ['bez-seznamu', 'poskozeny', 'bez-uctu', 'jina']) used.add('chyba-export-' + w); for (const k of Object.keys(NZ.promo.APPS)) used.add('appstore-' + k);
+  assert.deepEqual([...used].sort(), [...names].sort());
+  const find = q => names.filter(n => (n + ' ' + E[n]).toLowerCase().includes(q)); for (const n of names) assert.match(n, /^[a-z0-9-]+$/);
+  assert.equal(find('krok').length, 8); assert.ok(find('krok').every(n => n.startsWith('krok-'))); assert.ok(find('chyba').every(n => n.startsWith('chyba-'))); assert.deepEqual(find('návštěva webu'), []);
 });

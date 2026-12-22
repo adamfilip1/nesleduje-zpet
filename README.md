@@ -35,7 +35,25 @@ Barvy skupin jsou všude stejné: modrá sledujete se navzájem, červená nesle
 
 ## Návštěvnost
 
-`js/count.js` počítá návštěvy, spuštěné ukázky, hotové výsledky a kliky do App Storu přes GoatCounter. Jména, seznamy ani čísla z výsledků tam nikdy nepatří. Adresa s `#ja` označí prohlížeč jako majitelův (počítá se pak jako `moje-navsteva`), `#cizi` značku zruší. Odkaz pro jednotlivá videa: `https://nesledujezpet.cz/?utm_campaign=nazev-videa`.
+`js/count.js` počítá návštěvy a kroky přes GoatCounter. Odejít můžou jen názvy z tabulky `EVENTS` na začátku toho souboru. Jména, seznamy, názvy souborů ani čísla z výsledků tam nikdy nepatří.
+
+| Název | Co znamená |
+|---|---|
+| `/` | Návštěva webu |
+| `/moje-navsteva` | Návštěva z prohlížeče, který si majitel označil |
+| `krok-1-zacit` | Otevřel vkládání seznamů |
+| `krok-2-kopirovani`, `krok-2-nahravka`, `krok-2-export` | Vybral způsob, nebo ho rovnou použil |
+| `krok-3-prvni-seznam`, `krok-4-druhy-seznam` | Má vložený první a druhý seznam |
+| `krok-5-vysledek` | Došel k výsledku |
+| `krok-6-karta` | Uložil nebo sdílel kartu či video (ukázka se nepočítá) |
+| `nahravka-cte-se` | Vložil nahrávku a appka ji začala číst |
+| `hotovo-…` | Kterým způsobem to dokončil |
+| `chyba-…` | Co se nepovedlo |
+| `ukazka`, `appstore-…` | Zkusil ukázku, klikl na některou z našich appek |
+
+Přehledy se otevírají filtrem v adrese: `?filter=krok` je průchod, `?filter=nahravka` všechno kolem nahrávek, `?filter=chyba` chyby, `?filter=Návštěva webu` jen cizí návštěvy. Bez filtru se kroky míchají i do přehledu zemí a zařízení.
+
+Adresa s `#ja` označí prohlížeč jako majitelův a jeho kroky se nepočítají, `#cizi` značku zruší. Odkaz pro jednotlivá videa: `https://nesledujezpet.cz/?utm_campaign=nazev-videa`.
 
 ## Další appky
 

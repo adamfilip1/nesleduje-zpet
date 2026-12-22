@@ -24,7 +24,7 @@ NZ.views.home = {
       <details class="q"><summary>Jak zjistím, kdo mě přestal sledovat?</summary><p>Přidej další měření třeba za týden. Appka obě porovná a ukáže, kdo přibyl a kdo zmizel. Zpětně to bez staršího seznamu nejde.</p></details>
       <details class="q"><summary>Funguje to i v mobilu?</summary><p>Ano. V telefonu nahraješ obrazovku a nahrávku vybereš přímo tady. Kopírování celého seznamu jde jen na počítači.</p></details>
       <details class="q"><summary>Odebere appka někoho za mě?</summary><p>Ne. Otevře ti profil v Instagramu a rozhodnutí nechá na tobě.</p></details>
-      <details class="q"><summary>Kolik to stojí?</summary><p>Nic. Nepotřebujeme servery na zpracování, protože všechno počítá tvoje zařízení. Cizí reklamy tu nejsou, jen dvě naše vlastní appky. Návštěvy počítáme bez cookies a bez jmen.</p></details>
+      <details class="q"><summary>Kolik to stojí?</summary><p>Nic. Nepotřebujeme servery na zpracování, protože všechno počítá tvoje zařízení. Cizí reklamy tu nejsou, jen dvě naše vlastní appky. Kolik lidí přijde a kam dojdou, počítáme bez cookies a bez jmen.</p></details>
     </div></div></section>${NZ.promo.duo()}`;
   },
   mount(S, box) {

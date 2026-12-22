@@ -10,6 +10,13 @@ let I = null; const blank = () => ({ rows: null, exp: null, auto: null, src: nul
 const reset = () => { I = { way: null, a: blank(), b: blank(), at: null, owner: null, extra: {}, jobs: [], reuse: { a: false, b: false }, name: null, pid: undefined }; };
 reset();
 const KEYS = { paste: 'Kopírování', video: 'Nahrávka', export: 'Export' };
+const has = s => !!(I[s].rows && I[s].rows.length) || I.reuse[s], twins = () => !!(I.a.rows && I.b.rows) && I.a.rows.length > 0 && I.a.rows.length === I.b.rows.length && I.a.rows.every((r, i) => r.u === I.b.rows[i].u);
+
+/* ---------- kroky pro počítadlo (js/count.js) ---------- */
+/* Odchází jen to, že krok nebo chyba nastaly. Nikdy obsah seznamů ani název souboru. */
+const hit = n => NZ.count.event(n), WAY = { paste: 'kopirovani', video: 'nahravka', export: 'export', text: 'export' }, picked = w => hit('krok-2-' + WAY[w]);
+const WHY = { shape: 'na-sirku', small: 'male-rozliseni', unreadable: 'bez-seznamu', codec: 'format', format: 'format', fragment: 'format', decode: 'format', stalled: 'zastavila-se', play: 'zastavila-se' };
+function tally() { const n = has('a') + has('b'); if (n) hit('krok-3-prvni-seznam'); if (n < 2) return; if (!twins()) hit('krok-4-druhy-seznam'); else if (I.b.src === 'paste') hit('chyba-kopirovani-stejny-seznam'); }
 
 /* ---------- vložený text ---------- */
 /* Seznamy čteme znovu při každé změně: jména z jednoho pomáhají rozhodnout nejasnosti ve druhém. */
@@ -24,8 +31,8 @@ function reread(S, side) {
   p.rows = rows; p.src = 'paste'; p.list = list; p.cut = cut; p.html = html; if (exp) { for (const [k, s] of [['followers', 'a'], ['following', 'b']]) if (exp[k] && !I[s].exp) { I[s].auto = exp[k]; } }
 }
 function paste(S, side, raw) {
-  const p = I[side], before = p.rows ? p.rows.length : 0; if (p.src && p.src !== 'paste') I[side] = blank(); I[side].raw.push(raw); reread(S, 'a'); reread(S, 'b'); const n = I[side].rows ? I[side].rows.length : 0;
-  if (n === before) { I[side].raw.pop(); reread(S, 'a'); reread(S, 'b'); toast(before ? 'Všechny tyhle účty už v seznamu jsou.' : 'V tomhle textu jsem nenašel žádná uživatelská jména.'); return false; }
+  picked('paste'); const p = I[side], before = p.rows ? p.rows.length : 0; if (p.src && p.src !== 'paste') I[side] = blank(); I[side].raw.push(raw); reread(S, 'a'); reread(S, 'b'); const n = I[side].rows ? I[side].rows.length : 0;
+  if (n === before) { if (!before) hit('chyba-kopirovani-bez-jmen'); I[side].raw.pop(); reread(S, 'a'); reread(S, 'b'); toast(before ? 'Všechny tyhle účty už v seznamu jsou.' : 'V tomhle textu jsem nenašel žádná uživatelská jména.'); return false; }
   if (before) toast(`Přidáno ${num(n - before)} ${acc(n - before)}.`); return true;
 }
 const unsure = p => (p.rows || []).filter(r => r.amb || r.namb || r.low).length;
@@ -64,13 +71,13 @@ function jobs() {
   return I.jobs.map((j, i) => `<div class="job ${j.state}"><div class="between"><b>${esc(j.file.name)}</b>${j.state === 'run' || j.state === 'wait' ? `<button class="link small" data-do="stop" data-i="${i}">Zastavit</button>` : ''}</div>${j.state === 'run' ? `<div class="meter" style="--v:${Math.round((j.at || 0) * 100)}%;--c:var(--m)"><i></i></div><p class="mute small">${j.count ? `<span class="num">${num(j.count)}</span> ${acc(j.count)}${j.last ? `, teď čtu @${esc(j.last)}` : ''}${j.again ? '. Někde to jelo moc rychle, čtu nahrávku znovu a podrobněji.' : ''}` : 'Otevírám nahrávku…'}</p>` : j.state === 'wait' ? '<p class="mute small">Čeká, až se dočte předchozí nahrávka.</p>' : j.state === 'done' ? `<p class="mute small">${j.lists.map(l => `${NAME[KIND[l.kind] || 'a']}: ${num(l.items.length)} ${acc(l.items.length)}`).join(', ')}. Přečteno za ${Math.max(1, Math.round(j.ms / 1000))} s.</p>` : `<p class="warn">${ic('info')}<span>${esc(j.err)}</span></p>`}</div>`).join('');
 }
 function summary(S) {
-  const ok = s => (I[s].rows && I[s].rows.length) || I.reuse[s], a = ok('a'), b = ok('b'), ready = a && b, busy = I.jobs.some(j => j.state === 'run' || j.state === 'wait'); if (!a && !b) return '';
+  const a = has('a'), b = has('b'), ready = a && b, busy = I.jobs.some(j => j.state === 'run' || j.state === 'wait'); if (!a && !b) return '';
   const day = I.at || new Date(), pro = S.demo ? [] : S.profiles, pid = I.pid !== undefined ? I.pid : (I.owner && pro.length && !pro.some(p => p.name === I.owner) ? '' : S.demo ? '' : S.pid || '');
-  const same = ready && I.a.rows && I.b.rows && I.a.rows.length === I.b.rows.length && I.a.rows.every((r, i) => r.u === I.b.rows[i].u);
+  const same = ready && twins();
   return `<div class="sum-in"><div class="sum-f">${pro.length ? `<label>Profil<select id="pid">${pro.map(p => `<option value="${p.id}"${p.id === pid ? ' selected' : ''}>${esc(p.name || 'Můj profil')}</option>`).join('')}<option value=""${pid === '' ? ' selected' : ''}>Nový profil</option></select></label>` : ''}${!pro.length || pid === '' ? `<label>Jméno profilu<input id="pname" value="${esc(I.name ?? I.owner ?? '')}" placeholder="nepovinné" autocapitalize="off" spellcheck="false" maxlength="30"></label>` : ''}<label>Datum měření<input type="date" id="pdate" value="${isoDay(day)}" max="${isoDay()}"></label></div>
     <div class="sum-b">${same ? `<p class="warn">${ic('info')}<span>V obou polích je stejný seznam. Vlož do druhého ten druhý.</span></p>` : !ready ? `<p>Ještě chybí ${a ? 'seznam <b>Sleduji</b>' : 'seznam <b>Sledující</b>'}.</p>` : ''}<button class="btn main big" data-do="go"${ready && !same && !busy ? '' : ' disabled'}>Vyhodnotit</button></div></div>`;
 }
-function redraw(S, box, what = 'all') { if (what === 'all') $('#imp', box).innerHTML = body(S); if (what === 'jobs') { const j = $('#jobs', box); if (j) j.innerHTML = jobs(); } const s = $('#sum', box); s.innerHTML = summary(S); s.classList.toggle('on', !!s.innerHTML); for (const b of $$('[data-tab]', $('.seg', box))) b.setAttribute('aria-selected', b.dataset.tab === I.way); }
+function redraw(S, box, what = 'all') { if (what === 'all') $('#imp', box).innerHTML = body(S); if (what === 'jobs') { const j = $('#jobs', box); if (j) j.innerHTML = jobs(); } const s = $('#sum', box); s.innerHTML = summary(S); s.classList.toggle('on', !!s.innerHTML); for (const b of $$('[data-tab]', $('.seg', box))) b.setAttribute('aria-selected', b.dataset.tab === I.way); tally(); }
 
 /* ---------- ověření nejasných jmen ---------- */
 function check(S, side, box) {
@@ -102,9 +109,9 @@ let running = false;
 async function runJobs(S, box) {
   if (running) return; running = true; setTimeout(() => waitOn(box), 2500); let wake = null; try { wake = await navigator.wakeLock.request('screen'); } catch (e) { }
   for (;;) {
-    const j = I.jobs.find(x => x.state === 'wait'); if (!j) break; j.state = 'run'; j.ctl = new AbortController(); redraw(S, box, 'jobs'); let last = 0;
+    const j = I.jobs.find(x => x.state === 'wait'); if (!j) break; j.state = 'run'; j.ctl = new AbortController(); hit('nahravka-cte-se'); redraw(S, box, 'jobs'); let last = 0;
     try { const r = await NZ.readVideo(j.file, { signal: j.ctl.signal, progress: p => { Object.assign(j, p); const t = performance.now(); if (t - last > 120) { last = t; redraw(S, box, 'jobs'); } } }); j.state = 'done'; j.lists = r.lists; j.ms = r.ms; takeVideo(r, j.file); }
-    catch (e) { if (e.name === 'AbortError') I.jobs.splice(I.jobs.indexOf(j), 1); else { j.state = 'err'; j.err = e.message || 'Nahrávku se nepodařilo přečíst.'; console.error(e); } }
+    catch (e) { hit('chyba-nahravka-' + (e.name === 'AbortError' ? 'zrusena' : WHY[e.code] || 'jina')); if (e.name === 'AbortError') I.jobs.splice(I.jobs.indexOf(j), 1); else { j.state = 'err'; j.err = e.message || 'Nahrávku se nepodařilo přečíst.'; console.error(e); } }
     if (document.contains(box) && NZ.state.page === 'pridat') redraw(S, box);
   }
   running = false; waitOff(box); if (wake) wake.release().catch(() => { });
@@ -113,17 +120,18 @@ async function runJobs(S, box) {
 /* ---------- soubory ---------- */
 async function takeFiles(S, box, files) {
   const vids = files.filter(f => /^video\//.test(f.type) || /\.(mov|mp4|m4v|webm)$/i.test(f.name)), rest = files.filter(f => !vids.includes(f));
-  if (vids.length) { I.way = 'video'; for (const f of vids) I.jobs.push({ file: f, state: 'wait' }); redraw(S, box); runJobs(S, box); }
+  if (vids.length) { picked('video'); I.way = 'video'; for (const f of vids) I.jobs.push({ file: f, state: 'wait' }); redraw(S, box); runJobs(S, box); }
   if (!rest.length) return;
+  let own = false;
   try {
     const r = await NZ.parse.files(rest);
-    if (r.kind === 'backup') { await NZ.restore(r.backup); return; }
-    const L = r.lists; let got = false; for (const [k, side] of [['followers', 'a'], ['following', 'b']]) if (L[k]) { const p = blank(); p.rows = L[k].sort((x, y) => (y.ts || 0) - (x.ts || 0)); p.src = 'export'; I[side] = p; got = true; }
+    if (r.kind === 'backup') { own = true; await NZ.restore(r.backup); return; }
+    picked('export'); const L = r.lists; let got = false; for (const [k, side] of [['followers', 'a'], ['following', 'b']]) if (L[k] && L[k].length) { const p = blank(); p.rows = L[k].sort((x, y) => (y.ts || 0) - (x.ts || 0)); p.src = 'export'; I[side] = p; got = true; }
     for (const k of ['pending', 'unfollowed', 'close']) if (L[k]) I.extra[k] = L[k]; if (r.owner) I.owner = r.owner; if (got && !I.at) I.at = new Date(Math.max(...rest.map(f => f.lastModified || 0)) || Date.now());
     for (const o of r.other) if (o.rows) { const side = KIND[o.list] || (I.a.rows ? 'b' : 'a'), p = blank(); p.rows = o.rows; p.src = 'text'; I[side] = p; got = true; }
     if (got && L.followers && !L.following) toast('V souboru je jen seznam sledujících. Vyber i following.json.'); else if (!got) toast(r.other.some(o => o.zip) ? 'V tomhle ZIPu nejsou seznamy sledujících. Zkontroluj, že máš v exportu zaškrtnuté Sledující a sledované.' : r.other.some(o => o.bad) ? 'Soubor je poškozený nebo nedotažený. Stáhni ho znovu.' : 'V souboru jsem nenašel žádné účty.');
-    if (got) redraw(S, box);
-  } catch (e) { console.error(e); toast(e.message || 'Soubor se nepodařilo přečíst.'); }
+    if (got) redraw(S, box); else hit('chyba-export-' + (r.other.some(o => o.zip) ? 'bez-seznamu' : r.other.some(o => o.bad) ? 'poskozeny' : 'bez-uctu'));
+  } catch (e) { if (!own) { picked('export'); hit('chyba-export-' + (e.code === 'broken' ? 'poskozeny' : 'jina')); } console.error(e); toast(e.message || 'Soubor se nepodařilo přečíst.'); }
 }
 
 /* ---------- uložení ---------- */
@@ -133,7 +141,8 @@ async function finish(S, box) {
   if (!pid) { pid = 'p' + Date.now().toString(36); S.profiles.push({ id: pid, name: nm }); await NZ.store.set('profiles', S.profiles); }
   const m = { id, pid, at: at.toISOString(), exp: {}, src: {}, q: {}, img: {}, extra: I.extra }; let quota = false;
   for (const s of ['a', 'b']) { const p = I[s]; if (p.rows) { m[s] = p.rows.map(({ amb, namb, alt, ...r }) => r); m.exp[s] = p.exp || p.auto || null; m.src[s] = p.src; m.q[s] = p.q; if (p.sheets) { const { files, ...g } = p.sheets; try { for (let n = 0; n < files.length; n++) if (files[n]) await NZ.store.putImg(`${id}/${s}/${n}`, files[n]); m.img[s] = g; } catch (e) { quota = true; for (const r of m[s]) delete r.c; } } } else { m[s] = prev[s].map(({ c, ...r }) => r); m.exp[s] = prev.exp[s]; m.src[s] = 'reuse'; m.q[s] = {}; } }
-  try { await NZ.store.putM(m); } catch (e) { toast('Prohlížeč nemá místo na uložení. Uvolni ho v sekci Data.'); return; } NZ.count.event('vysledek');
+  try { await NZ.store.putM(m); } catch (e) { toast('Prohlížeč nemá místo na uložení. Uvolni ho v sekci Data.'); hit('chyba-ulozeni'); return; }
+  hit('krok-5-vysledek'); for (const s of ['a', 'b']) if (I[s].rows) hit('hotovo-' + WAY[I[s].src]);
   await NZ.store.set('pid', pid); NZ.store.keep(); await S.load(pid); const k = S.list.findIndex(x => x.id === id); S.use(S.list, k < 0 ? undefined : k); reset(); NZ.go('prehled', { intro: true }); if (quota) toast('Výsledky jsou uložené, na fotky ale nezbylo místo.');
 }
 
@@ -143,16 +152,16 @@ NZ.views.import = {
     return `<div class="wrap imp"><h1>${S.list.length && !S.demo ? 'Nové měření' : 'Přidej dva seznamy'}</h1><p class="lead">Potřebujeme vědět, kdo sleduje tebe a koho sleduješ ty. Zbytek dopočítáme.</p><div class="seg" role="tablist">${Object.entries(KEYS).map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${k === I.way}">${t}</button>`).join('')}</div><div id="imp">${body(S)}</div><div id="wait"></div><p class="mute small other">Máš zálohu nebo seznam v souboru? <label class="link">Vybrat soubor<input type="file" id="any" class="vh" multiple accept=".json,.txt,.csv,.zip,.html"></label></p></div><div id="sum"></div>`;
   },
   mount(S, box) {
-    redraw(S, box, 'sum'); waitOn(box);
+    hit('krok-1-zacit'); if (S.arg && S.arg.way) picked(S.arg.way); redraw(S, box, 'sum'); waitOn(box);
     const sideOf = e => { const p = e.target.closest('[data-side]'); return p && p.dataset.side; };
     const onPaste = e => { let side = sideOf(e); const c = e.clipboardData; if (!c || I.way !== 'paste' || (e.target.closest('input') && !side) || $('#dlg').open) return; if (e.target.matches && e.target.matches('input')) return; if (!side) side = I.a.rows && I.a.rows.length ? 'b' : 'a'; const raw = { html: c.getData('text/html'), text: c.getData('text/plain') }; if (!raw.html && !raw.text) return; e.preventDefault(); if (paste(S, side, raw)) { redraw(S, box); const o = side === 'a' ? 'b' : 'a'; if (!I[o].rows) { const t = $('#in-' + o, box); if (t) t.focus({ preventScroll: true }); } } };
     const onInput = e => { if (e.target.matches('[data-exp]')) { const v = +e.target.value; I[sideOf(e)].exp = v > 0 ? v : null; } if (e.target.id === 'pname') I.name = e.target.value; };
     const onChange = e => { const t = e.target; if (t.matches('[data-in]') && t.value.trim()) { const side = sideOf(e), v = t.value; t.value = ''; if (paste(S, side, { text: v })) redraw(S, box); } else if (t.type === 'file' && t.files.length) { takeFiles(S, box, [...t.files]); t.value = ''; } else if (t.matches('[data-exp]')) redraw(S, box); else if (t.id === 'pid') { I.pid = t.value; redraw(S, box, 'sum'); } else if (t.id === 'pdate') I.at = t.value ? new Date(t.value + 'T12:00:00') : null; };
     const onClick = e => {
-      const t = e.target.closest('[data-tab]'); if (t) { I.way = t.dataset.tab; redraw(S, box); return; } const b = e.target.closest('[data-do]'); if (!b) return; const side = sideOf(e), d = b.dataset.do;
+      const t = e.target.closest('[data-tab]'); if (t) { I.way = t.dataset.tab; picked(I.way); redraw(S, box); return; } if (e.target.closest('.steps a')) picked('paste'); const b = e.target.closest('[data-do]'); if (!b) return; const side = sideOf(e), d = b.dataset.do;
       if (d === 'clear') { const old = I[side]; I[side] = blank(); I[side].auto = old.auto || old.exp; reread(S, side === 'a' ? 'b' : 'a'); redraw(S, box); toast('Seznam je vymazaný.', { label: 'Vrátit', run() { I[side] = old; redraw(S, box); } }); }
       else if (d === 'undo') { I[side].raw.pop(); reread(S, 'a'); reread(S, 'b'); redraw(S, box); } else if (d === 'swap') { [I.a, I.b] = [I.b, I.a]; for (const p of [I.a, I.b]) p.list = null; redraw(S, box); } else if (d === 'check') check(S, side, box);
-      else if (d === 'reuse' || d === 'noreuse') { I.reuse[side] = d === 'reuse'; redraw(S, box); } else if (d === 'stop') { const j = I.jobs[+b.dataset.i]; if (j) { if (j.ctl && j.state === 'run') j.ctl.abort(); else { I.jobs.splice(+b.dataset.i, 1); redraw(S, box, 'jobs'); } } } else if (d === 'go') { b.disabled = true; finish(S, box).catch(x => { console.error(x); toast('Uložení se nepovedlo. Zkus to prosím znovu.'); b.disabled = false; }); }
+      else if (d === 'reuse' || d === 'noreuse') { I.reuse[side] = d === 'reuse'; redraw(S, box); } else if (d === 'stop') { const j = I.jobs[+b.dataset.i]; if (j) { if (j.ctl && j.state === 'run') j.ctl.abort(); else { I.jobs.splice(+b.dataset.i, 1); redraw(S, box, 'jobs'); } } } else if (d === 'go') { b.disabled = true; finish(S, box).catch(x => { console.error(x); toast('Uložení se nepovedlo. Zkus to prosím znovu.'); hit('chyba-ulozeni'); b.disabled = false; }); }
     };
     const over = e => { e.preventDefault(); const d = $('#drop', box); if (d) d.classList.toggle('over', e.type === 'dragover'); }, drop = e => { over(e); const f = [...(e.dataTransfer.files || [])]; if (f.length) takeFiles(S, box, f); else if (I.way === 'paste') { const raw = { html: e.dataTransfer.getData('text/html'), text: e.dataTransfer.getData('text/plain') }, side = sideOf(e) || (I.a.rows ? 'b' : 'a'); if ((raw.html || raw.text) && paste(S, side, raw)) redraw(S, box); } };
     document.addEventListener('paste', onPaste); box.addEventListener('input', onInput); box.addEventListener('change', onChange); box.addEventListener('click', onClick); for (const k of ['dragover', 'dragleave']) box.addEventListener(k, over); box.addEventListener('drop', drop);

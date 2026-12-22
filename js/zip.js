@@ -5,7 +5,7 @@ const view = async (f, a, b) => new DataView(await f.slice(a, b).arrayBuffer());
 async function open(file) {
   const tail = Math.min(file.size, 65557), d = await view(file, file.size - tail, file.size); let p = -1;
   for (let i = d.byteLength - 22; i >= 0; i--) if (d.getUint32(i, true) === 0x06054b50) { p = i; break; }
-  if (p < 0) throw new Error('ZIP je poškozený nebo se nestáhl celý. Stáhni ho z Instagramu znovu.');
+  if (p < 0) throw Object.assign(new Error('ZIP je poškozený nebo se nestáhl celý. Stáhni ho z Instagramu znovu.'), { code: 'broken' });
   let n = d.getUint16(p + 10, true), size = d.getUint32(p + 12, true), off = d.getUint32(p + 16, true);
   if (n === 0xffff || size === 0xffffffff || off === 0xffffffff) { // ZIP64
     const L = p - 20; if (L >= 0 && d.getUint32(L, true) === 0x07064b50) { const at = Number(d.getBigUint64(L + 8, true)), e = await view(file, at, at + 56); n = Number(e.getBigUint64(32, true)); size = Number(e.getBigUint64(40, true)); off = Number(e.getBigUint64(48, true)); }
